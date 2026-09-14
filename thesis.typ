@@ -1,9 +1,9 @@
-#import "template.typ": thesis, title-page, front-section, running-header, notation, appendix-mode, print-index, chapter-break
+#import "template.typ": thesis, title-page, front-section, running-header, notation, appendix-mode, chapter-break
 #import "thesis-info.typ": info
 #import "front-matter/notation.typ": groups
 
 // Chapter order determines numbering; filenames describe their contents.
-#let chapters = ("getting-started", "figures-and-lists", "tables")
+#let chapters = ("background", "estimation")
 
 #let mode = sys.inputs.at("mode", default: "full")
 #let layout = sys.inputs.at("layout", default: "print")
@@ -76,7 +76,7 @@
   {
     set text(size: 11pt)
     set par(leading: 0.35em, spacing: 0.7em, first-line-indent: 0pt)
-    bibliography("bibliography/references.bib", title: none, style: "bibliography/apalike-numbered.csl")
+    bibliography("bibliography/references.bib", title: none, style: "bibliography/numbered.csl")
   }
 
   if mode == "full" {
@@ -84,9 +84,6 @@
     counter(heading).update(0)
     set heading(numbering: "A.1.1", supplement: [Section])
     show heading.where(level: 1): set heading(supplement: [Appendix])
-    include "appendices/latex-installation.typ"
-    include "appendices/class-installation.typ"
-    heading(level: 1, numbering: none)[Index]
-    print-index()
+    include "appendices/sample-mean.typ"
   }
 }

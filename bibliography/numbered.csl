@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-GB">
   <info>
-    <title>CUED apalike with numeric citations</title>
-    <id>http://www.zotero.org/styles/cued-apalike-numbered</id>
-    <updated>2026-09-11T00:00:00+00:00</updated>
-    <summary>Local style matching the template's apalike bibliography and numbered natbib citations.</summary>
+    <title>Cambridge thesis numbered references</title>
+    <id>urn:cambridge-thesis-template:numbered</id>
+    <updated>2026-09-14T00:00:00+00:00</updated>
+    <summary>Alphabetical bibliography with numeric citations.</summary>
   </info>
   <macro name="author">
     <names variable="author">

@@ -61,7 +61,7 @@
   let physical-page = here().page()
   let headings = query(heading).filter(it => it.location().page() <= physical-page)
   let chapters = headings.filter(it => it.level == 1)
-  // Chapter openings have the same clean, unnumbered appearance as the source.
+  // Chapter openings suppress running headers.
   if chapters.len() > 0 and chapters.last().location().page() != physical-page {
     let chapter = chapters.last()
     let sections = headings.filter(it => it.level == 2 and it.numbering != none
@@ -69,10 +69,7 @@
     let chapter-title = chapter.body
     let section-title = if sections.len() == 0 { chapter-title } else {
       let section = sections.last()
-      let short = if section.has("label") and section.label == <section:short-title> {
-        [Short title]
-      } else { section.body }
-      [#numbering(section.numbering, ..counter(heading).at(section.location())) #short]
+      [#numbering(section.numbering, ..counter(heading).at(section.location())) #section.body]
     }
     set text(size: 10pt)
     set par(leading: 0.4em, first-line-indent: 0pt)
@@ -170,14 +167,9 @@
   show outline: set par(first-line-indent: 0pt, leading: 0.4em, spacing: 0.6em)
   show outline.entry: it => context {
     let element = it.element
-    let short-body = if element.has("label") and element.label == <section:short-title> {
-      [Short title]
-    } else if element.has("label") and element.label == <fig:fractal> {
-      [Sierpiński triangle]
-    } else { it.body() }
     let prefix = if element.func() == figure { number-at(element) } else { it.prefix() }
     link(element.location(), it.indented(prefix, [
-      #short-body #box(width: 1fr, it.fill) #it.page()
+      #it.body() #box(width: 1fr, it.fill) #it.page()
     ]))
   }
   body
