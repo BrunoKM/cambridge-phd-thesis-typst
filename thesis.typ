@@ -2,8 +2,11 @@
 #import "thesis-info.typ": info
 #import "front-matter/notation.typ": groups
 
-// Chapter order determines numbering; filenames describe their contents.
-#let chapters = ("background", "estimation")
+// Add or reorder chapters here; this order determines their numbering.
+#let chapters = (
+  "background",
+  "estimation",
+)
 
 #let mode = sys.inputs.at("mode", default: "full")
 #let layout = sys.inputs.at("layout", default: "print")
