@@ -7,7 +7,8 @@
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
 incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
-exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. (#prose-cite(<wasserman2004>)).
+exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+See #prose-cite(<wasserman2004>) for background on estimation.
 
 $
   op("Var")(hat(p)_n) = (p(1-p))/n,

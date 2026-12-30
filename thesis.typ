@@ -1,4 +1,4 @@
-#import "template.typ": chapter-break, chapter-numbering, front-section, notation, running-header, thesis, title-page
+#import "template.typ": chapter-break, chapter-numbering, citations, front-section, notation, running-header, thesis, title-page
 #import "thesis-info.typ": info
 #import "front-matter/notation.typ": groups
 
@@ -79,7 +79,9 @@
   {
     set text(size: 11pt)
     set par(leading: 0.35em, spacing: 0.7em, first-line-indent: 0pt)
-    bibliography("bibliography/references.bib", title: none, style: "bibliography/numbered.csl")
+    // Avoid a second stop when the title already ends with a question mark.
+    show regex("\\?\\."): [?]
+    bibliography("bibliography/references.bib", title: none, style: "bibliography/" + citations + ".csl")
   }
 
   if mode == "full" {

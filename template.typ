@@ -173,8 +173,18 @@
   }
 }
 
-// For numbered citations, place the author immediately before the reference.
-#let prose-cite(key) = [#cite(key, form: "author", style: "apa")~#cite(key)]
+// Keep the author's surname in prose when switching bibliography styles.
+#let citations = sys.inputs.at("citations", default: "numbered")
+#assert(("numbered", "author-date").contains(citations),
+  message: "citations must be numbered or author-date")
+#let prose-cite(key) = {
+  set text(hyphenate: false)
+  if citations == "numbered" {
+    [#cite(key, form: "author", style: "apa")~#cite(key)]
+  } else {
+    cite(key, form: "prose")
+  }
+}
 
 #let index-entry(key, body) = [
   #metadata(key) <thesis-index-entry>

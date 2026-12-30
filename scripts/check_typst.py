@@ -119,6 +119,21 @@ def check_modes(directory, full_text):
         assert all(f"Chapter {other}" not in chapter for other in range(1, len(CHAPTERS) + 1) if other != number)
 
 
+def check_citations(directory):
+    _, text = compile_pdf(directory, "author-date", ("citations=author-date",))
+    require_text(text, "Williams (1991)", "Wasserman (2004)")
+    references = page_starting_with(text.split("\f"), "References")
+    require_text(references, "Larry Wasserman.", "David Williams.")
+    assert "[1]" not in references
+    _, fixture = compile_pdf(directory, "citations", source="tests/citations.typ")
+    require_text(fixture, "(García et al., 2025a)", "(García et al., 2025b)",
+                 "García et al. (2025a)", "(Reed and Lin, 2024)",
+                 "(García et al., 2025a; García et al., 2025b)", "2025a, p. 7")
+    publications = fixture.split("Bibliography", 1)[0]
+    require_text(publications, "(García et al., 2025a) Elena García, Morgan Reed and Camille Lin.",
+                 "A first example. Sample Journal, 2025.")
+
+
 def check_rectos(directory):
     _, text = compile_pdf(directory, "layout", source="tests/layout.typ")
     pages = text.split("\f")[:-1]
@@ -177,8 +192,11 @@ def main():
             check_full(pdf, text, two_sided)
         check_rectos(directory)
         check_references(directory)
+        check_citations(directory)
+        _, helpers = compile_pdf(directory, "shorthands", source="tests/shorthands.typ")
+        require_text(helpers, "Monospaced text: train.", "Drafting helpers are available.")
     print("Passed: four layouts, abstract and chapter builds, portable fonts, contents, "
-          "bibliography, landscape, counters and cross-chapter/appendix references.")
+          "citation styles, authoring helpers, landscape, counters and cross-chapter/appendix references.")
 
 
 if __name__ == "__main__":
