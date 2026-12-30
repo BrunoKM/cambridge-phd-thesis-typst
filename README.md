@@ -105,6 +105,8 @@ Use `@williams1991` for a citation. For prose, import `prose-cite` from `../temp
 
 [shorthands.typ](shorthands.typ) provides mathematical notation, colours, a compact fraction and [drafting](https://typst.app/universe/package/drafting/0.2.2/) helpers. Import only the names you use. The main sample builds without this module.
 
+For plots, use `palette1`–`palette7` and `palette5-high-contrast`. The coral formerly called `palette4` is now `palette7`. The new `palette4` is purple.
+
 ```typst
 #import "../shorthands.typ": argmin, btheta, loss, dataset
 

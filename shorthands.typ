@@ -12,9 +12,11 @@
 #let palette1 = rgb(204, 57, 42)
 #let palette2 = rgb(79, 155, 143)
 #let palette3 = rgb(44, 97, 194)
-#let palette4 = rgb(217, 116, 89)
+#let palette4 = rgb(168, 100, 150)
 #let palette5 = rgb(228, 197, 119)
+#let palette5-high-contrast = rgb(187, 141, 48)
 #let palette6 = rgb(63, 100, 67)
+#let palette7 = rgb(217, 116, 89)
 
 // Match the template's code font; override it locally with `mono.with(font: ...)`.
 #let mono(body, font: "DejaVu Sans Mono") = text(font: font, body)
