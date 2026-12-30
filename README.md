@@ -23,7 +23,7 @@ The [bundled fonts](fonts/readme.md) supply XCharter text and XCharter Math. The
 4. Add your sources to [bibliography/references.bib](bibliography/references.bib). Replace the [sample appendix](appendices/sample-mean.typ) or remove its include at the end of `thesis.typ`.
 5. Adjust margins, typography, running headers and chapter openings in [template.typ](template.typ). For a local style change, add a show-set rule after `#show: thesis.with(...)` in `thesis.typ`.
 
-Use ordinary Typst headings and labels in chapter files. The contents and cross-references update when you reorder chapters.
+Use ordinary Typst headings and labels in chapter files. The contents and cross-references update when you reorder chapters. In the table of contents, chapter titles and page numbers are bold, with extra space above each chapter. Dotted lines connect sections and subsections to their page numbers.
 
 ```typst
 = Methods <chap:methods>
