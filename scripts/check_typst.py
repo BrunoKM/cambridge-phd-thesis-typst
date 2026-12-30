@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 import unicodedata
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -145,7 +146,20 @@ def check_rectos(directory):
 
 
 def check_references(directory):
-    _, text = compile_pdf(directory, "references", source="tests/references.typ")
+    pdf, text = compile_pdf(directory, "references", source="tests/references.typ")
+    contents, figures, tables = text.split("\f")[:3]
+    # Only top-level contents entries omit the dotted line to the page number.
+    require_text(contents, "Figure list 2", "1 First 4", "2 Second 5", "A Supplementary material 7",
+                 "2.1 A section .", "A.1 A subsection .")
+    require_text(figures, "Fig. 1.1 First figure .")
+    require_text(tables, "Table 2.1 Second table .")
+
+    # Compare row spacing before and after the second chapter in this fixture.
+    bounds = run("pdftotext", "-f", "1", "-l", "1", "-bbox", str(pdf), "-")
+    y = {word.text: float(word.attrib["yMin"])
+         for word in ElementTree.fromstring(bounds).findall(".//{*}word")}
+    assert y["Second"] - y["First"] > y["section"] - y["Second"] + 1, "Missing chapter spacing"
+
     require_text(
         text,
         "Forward chapter: Chapter 2.", "Forward section: Section 2.1.",

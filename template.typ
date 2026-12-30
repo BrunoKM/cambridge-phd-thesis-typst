@@ -122,6 +122,13 @@
   show raw.where(block: true): set block(above: 0.6em, below: 0.6em)
   show link: set text(fill: if print { black } else { rgb("174b91") })
   show outline: set par(first-line-indent: 0pt, leading: 0.4em, spacing: 0.6em)
+  // Distinguish chapters only in the contents. Figure and table lists keep their leaders.
+  show outline.where(target: selector(heading)): it => {
+    show outline.entry.where(level: 1): set text(weight: "bold")
+    show outline.entry.where(level: 1): set outline.entry(fill: none)
+    show outline.entry.where(level: 1): set block(above: 1.75em, sticky: true)
+    it
+  }
   body
 }
 
