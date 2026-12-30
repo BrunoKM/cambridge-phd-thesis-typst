@@ -2,7 +2,7 @@
 
 [Preview the sample thesis (PDF)](output/pdf/thesis.pdf) · [Edit the title page](thesis-info.typ) · [Change the chapter order](thesis.typ)
 
-An editable Cambridge-style dissertation with a title page, front matter, a three-level table of contents, lists of figures and tables, notation, references and appendices. The sample includes a landscape figure with three panels, a table and numbered equations.
+An editable Cambridge-style dissertation with a title page, front matter, a three-level table of contents, lists of figures and tables, notation, references and appendices. The sample includes a three-panel figure on a portrait page, a table and numbered equations.
 
 ## Build the sample
 
@@ -17,8 +17,8 @@ The [bundled fonts](fonts/readme.md) supply XCharter text and XCharter Math. The
 
 ## Start your own thesis
 
-1. Edit [thesis-info.typ](thesis-info.typ) to set your name, title, college, degree, date and optional supervisors. The title also supplies the PDF title. An optional `pdf-title` field overrides it if you use formatted content on the cover.
-2. Replace the sample text in [front-matter/](front-matter/), including the declaration. Check your department's current requirements for the declaration, word limits and layout.
+1. Edit [thesis-info.typ](thesis-info.typ) to set your full legal name, title, college, degree and date. The title also supplies the PDF title. An optional `pdf-title` field overrides it if you use formatted content on the cover.
+2. Replace the sample text in [front-matter/](front-matter/) and add your own disclosures to the preface. Preserve the required declaration. Check your department's current requirements for the declaration, word limits and layout.
 3. Replace the examples in [chapters/](chapters/) and edit the `chapters` tuple at the top of [thesis.typ](thesis.typ). Use filenames without the `.typ` extension, in reading order. The sample uses `background` for Chapter 1 (Introduction) and `estimation` for Chapter 2 (Methods).
 4. Add your sources to [bibliography/references.bib](bibliography/references.bib). Replace the [sample appendix](appendices/sample-mean.typ) or remove its include at the end of `thesis.typ`.
 5. Adjust margins, typography, running headers and chapter openings in [template.typ](template.typ). For a local style change, add a show-set rule after `#show: thesis.with(...)` in `thesis.typ`.
@@ -39,6 +39,33 @@ We use @eq:mean throughout @sec:estimation.
 
 Figure, table, listing, equation and footnote counters restart in each numbered chapter. Appendix labels use letters. See [the reference examples](tests/references.typ) for cross-chapter references, panels, custom numbering and multiple appendices.
 
+## Draft word counts
+
+Keep a separate PDF open while writing. The footer updates after each successful compilation.
+
+```sh
+typst watch --font-path fonts --input draft=true thesis.typ thesis-draft.pdf
+```
+
+Replace `watch` with `compile` for one build. The footer shows the final count for the current chapter, abstract or notation section and the estimated thesis total. Standalone abstract and chapter previews show just the selected part. The total changes colour above the target. For a breakdown in the terminal, run
+
+```sh
+typst eval --font-path fonts --input draft=true --in thesis.typ --format yaml \
+  '{ import "draft.typ": word-counts; word-counts() }'
+```
+
+The default target follows [Cambridge Engineering's 65,000-word limit](https://www.graduate.eng.cam.ac.uk/phd-thesis-submission-and-examination). Set `--input word-limit=80000` to use a different department's target. A change to this setting does not grant permission to exceed your limit.
+
+- [The counter](draft.typ) includes the abstract, notation and chapters, including headings, citations, footnotes and image captions. It counts words and numbers in rendered text, keeping hyphenated words together within a text run.
+- It skips running headers, footers, tables and their captions, diagram contents, other preliminary pages, the bibliography and appendices. The notation tables count as nomenclature.
+- Treat this as a writing estimate. The counter skips superscripts and equations. Engineering gives no conversion for maths. Generated labels, text split by formatting, and material outside the counted sections can affect the result. Check the final count before signing the separate length declaration.
+
+## Before submission
+
+Use the [University checklist](https://www.cambridgestudents.cam.ac.uk/files/pgr_thesis_submission_checklist.pdf) and [submission instructions](https://www.cambridgestudents.cam.ac.uk/your-course/research-students-pgr/postgraduate-exam-information/writing-submitting-and-examination/phd/submit). The first pages are the title page, preface and abstract. If submitting approved additional materials, put their list immediately after the abstract, before the dedication and acknowledgements.
+
+Keep the [prescribed declaration](front-matter/declaration.typ) intact. Complete the [preface](front-matter/preface.typ) with your contributions to joint work, the extent of generative AI use, any overlapping submissions and applicable ethics approval details. Identify collaborative and AI-generated material where it appears. Verify the approved title, full legal name, college and submission month. Finalise the acknowledgements before examination and submit the checklist and signed length declaration separately.
+
 ## Build options
 
 ```sh
@@ -48,7 +75,7 @@ typst compile --font-path fonts --input layout=online thesis.typ online.pdf
 # Choose print margins without blank versos
 typst compile --font-path fonts --input two-sided=false thesis.typ single-sided.pdf
 
-# Title page, declaration and standalone abstract
+# Title page, preface and abstract
 typst compile --font-path fonts --input mode=abstract thesis.typ abstract.pdf
 
 # Chapter 2 with its original number and its own references
@@ -60,6 +87,8 @@ typst compile --font-path fonts --input citations=author-date --input date="Sept
 
 | Input | Choices and defaults |
 | --- | --- |
+| `draft` | `false` (default) or `true` for word counts |
+| `word-limit` | Positive integer, default `65000` |
 | `mode` | `full` (default), `abstract` or `chapter` |
 | `chapter` | A filename stem or one-based position. Defaults to the last chapter. |
 | `layout` | `print` (default) or `online` |
@@ -90,6 +119,6 @@ With [uv](https://docs.astral.sh/uv/), Typst and Poppler (`pdfinfo`, `pdffonts`,
 uv run --no-project scripts/check_typst.py
 ```
 
-The checks compile into a temporary directory with system fonts disabled. They verify the sample chapters, all four layout and side combinations, abstract and chapter previews, both citation styles, the contents and figure lists, references, counters and the landscape page. Update sample-specific expectations if you replace the examples.
+The checks compile into a temporary directory with system fonts disabled. They verify the sample chapters, all four layout and side combinations, abstract and chapter previews, both citation styles, the contents and figure lists, references, counters, draft counts and the portrait layout. Update sample-specific expectations if you replace the examples.
 
 The template uses the [MIT licence](LICENSE). The [font licences](fonts/readme.md) are included separately.

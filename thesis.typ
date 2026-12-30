@@ -1,3 +1,4 @@
+#import "draft.typ": draft-section
 #import "template.typ": chapter-break, chapter-numbering, citations, front-section, notation, running-header, thesis, title-page
 #import "thesis-info.typ": info
 #import "front-matter/notation.typ": groups
@@ -24,34 +25,27 @@
   font: sys.inputs.at("font", default: "XCharter"))
 
 #if mode != "chapter" {
+  // Keep the compulsory pages consecutive, even in a two-sided build.
   title-page(info)
-  if mode == "full" {
-    chapter-break(two-sided: two-sided)
-    v(40mm)
-    align(center, include "front-matter/dedication.typ")
-  }
-  front-section([Declaration], two-sided: two-sided)[
-    #include "front-matter/declaration.typ"
-    #v(1em)
-    #align(right)[#info.author \ #info.date]
+  front-section([Preface], two-sided: false)[
+    #include "front-matter/preface.typ"
   ]
-  if mode == "full" {
-    front-section([Acknowledgements], two-sided: two-sided)[
-      #include "front-matter/acknowledgements.typ"
-    ]
-    front-section([Abstract], two-sided: two-sided)[
-      #include "front-matter/abstract.typ"
-    ]
-  } else {
-    front-section(info.title, two-sided: false)[
-      #align(center, info.author)
-      #v(1em)
-      #include "front-matter/abstract.typ"
-    ]
-  }
+  front-section([Abstract], two-sided: false, abstract: true)[
+    #include "front-matter/abstract.typ"
+  ]
 }
 
 #if mode == "full" {
+  // If approved, list additional materials here, immediately after the abstract.
+  // front-section([Approved additional materials], two-sided: false)[...]
+
+  chapter-break(two-sided: two-sided)
+  v(40mm)
+  align(center, include "front-matter/dedication.typ")
+  front-section([Acknowledgements], two-sided: two-sided)[
+    #include "front-matter/acknowledgements.typ"
+  ]
+
   set page(header: running-header(two-sided: two-sided))
   heading(level: 1, numbering: none, outlined: false)[Table of contents]
   outline(title: none, depth: 3)
@@ -59,26 +53,28 @@
   outline(title: none, target: figure.where(kind: image))
   heading(level: 1, numbering: none)[List of tables]
   outline(title: none, target: figure.where(kind: table))
-  notation(groups)
+  draft-section(part: "Notation", notation(groups))
 }
 
 #if mode != "abstract" {
   chapter-break(two-sided: two-sided)
   set page(numbering: "1", header: running-header(two-sided: two-sided))
   counter(page).update(1)
-  if mode == "full" {
-    for name in chapters {
-      include "chapters/" + name + ".typ"
+  draft-section({
+    if mode == "full" {
+      for name in chapters {
+        include "chapters/" + name + ".typ"
+      }
+    } else {
+      counter(heading).update(selected-chapter.first())
+      include "chapters/" + selected-chapter.last() + ".typ"
     }
-  } else {
-    counter(heading).update(selected-chapter.first())
-    include "chapters/" + selected-chapter.last() + ".typ"
-  }
+  })
 
   heading(level: 1, numbering: none)[References]
   {
     set text(size: 11pt)
-    set par(leading: 0.35em, spacing: 0.7em, first-line-indent: 0pt)
+    set par(spacing: 1.25em, first-line-indent: 0pt)
     // Avoid a second stop when the title already ends with a question mark.
     show regex("\\?\\."): [?]
     bibliography("bibliography/references.bib", title: none, style: "bibliography/" + citations + ".csl")

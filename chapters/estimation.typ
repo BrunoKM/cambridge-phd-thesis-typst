@@ -40,7 +40,7 @@ Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
 incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud
 exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
 
-#page(flipped: true, margin: (x: 37.125mm, y: 26.25mm))[
+#page[
   == Figures
 
   Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
@@ -61,9 +61,9 @@ exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
       columns: (1fr, 1fr, 1fr),
       column-gutter: 8mm,
       align: bottom,
-      subfigure(box(height: 75mm, align(horizon, fractal(width: 60mm, depth: 1))), [First panel], "a", <fig:fractal-coarse>),
-      subfigure(box(height: 75mm, align(horizon, fractal(width: 60mm, depth: 3))), [Second panel], "b", <fig:fractal-medium>),
-      subfigure(box(height: 75mm, align(horizon, fractal(width: 60mm, depth: 5))), [Third panel], "c", <fig:fractal-fine>),
+      subfigure(box(height: 48mm, align(horizon, fractal(width: 43mm, depth: 1))), [First panel], "a", <fig:fractal-coarse>),
+      subfigure(box(height: 48mm, align(horizon, fractal(width: 43mm, depth: 3))), [Second panel], "b", <fig:fractal-medium>),
+      subfigure(box(height: 48mm, align(horizon, fractal(width: 43mm, depth: 5))), [Third panel], "c", <fig:fractal-fine>),
     ),
     kind: image,
     caption: [Example figure.],

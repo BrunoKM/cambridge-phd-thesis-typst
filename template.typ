@@ -1,3 +1,5 @@
+#import "draft.typ": draft, draft-footer, count-words, uncounted, counted-caption
+
 // Page design and typography. Document order lives in thesis.typ.
 
 // Typst calls numbering functions in the target element's context, including
@@ -33,7 +35,7 @@
     } else {
       grid(columns: (auto, 1fr), column-gutter: 1em, number, align(right, chapter-title))
     }
-    stack(dir: ttb, spacing: 4pt, row, line(length: 100%, stroke: 0.4pt))
+    uncounted(stack(dir: ttb, spacing: 4pt, row, line(length: 100%, stroke: 0.4pt)))
   }
 }
 
@@ -51,11 +53,13 @@
     description: info.subject,
     keywords: info.keywords,
   )
-  set text(font: font, size: font-size, lang: "en", region: "GB")
+  // Ordinary body lines are 1.5em apart, including the 0.8em leading.
+  set text(font: font, size: font-size, lang: "en", region: "GB",
+    top-edge: 0.7em, bottom-edge: "baseline")
   show math.equation: set text(font: "XCharter Math")
   // Typst's paragraph spacing replaces the line gap: include the leading plus
   // the extra 0.6em of separation used between paragraphs and list items.
-  set par(justify: true, leading: 0.775em, first-line-indent: 0pt, spacing: 1.375em)
+  set par(justify: true, leading: 0.8em, first-line-indent: 0pt, spacing: 1.4em)
   set page(
     paper: "a4",
     margin: if print and two-sided {
@@ -116,7 +120,7 @@
   show figure.caption: set text(size: 11pt)
   show figure.caption: set par(leading: 0.35em, first-line-indent: 0pt)
   set enum(numbering: "1.", indent: 1.5em, body-indent: 0.5em)
-  set list(indent: 1.6em, body-indent: 0.25em, spacing: 1.375em)
+  set list(indent: 1.6em, body-indent: 0.25em, spacing: 1.4em)
   set raw(theme: none)
   show raw: set text(font: "DejaVu Sans Mono", size: 8.5pt)
   show raw.where(block: true): set block(above: 0.6em, below: 0.6em)
@@ -136,25 +140,20 @@
   #set par(first-line-indent: 0pt, leading: 0.5em)
   #align(center)[
     #text(size: 24pt, weight: "bold", info.title)
-    #v(0.4em)
-    #text(size: 17pt, weight: "bold", info.subtitle)
+    #block(width: 72%, above: 18pt, text(size: 17pt, weight: "bold", hyphenate: false, info.subtitle))
     #v(1.2fr)
     #info.crest
     #v(0.8fr)
     #text(size: 18pt, weight: "bold", info.author)
-    #v(1em)
-    #if info.supervisor != none [#info.supervisor \ ]
-    #if info.advisor != none [#info.advisor \ ]
-    #info.university
+    #block(above: 16pt)[#info.college \ #info.date]
     #v(1.1fr)
     #info.submission-text \
     #emph(info.degree)
   ]
-  #v(1.4fr)
-  #grid(columns: (1fr, auto), info.college, info.date)
 ]
 
-#let front-section(title, two-sided: true, body) = {
+#let front-section(title, two-sided: true, abstract: false, body) = {
+  set page(footer: draft-footer(part: "Abstract")) if draft and abstract
   show heading.where(level: 1): set text(size: 16pt, weight: "bold")
   show heading.where(level: 1): set block(width: 100%, above: 0pt, below: 33.6pt, sticky: true)
   show heading.where(level: 1): it => {
@@ -162,7 +161,7 @@
     block(align(center, it.body))
   }
   heading(level: 1, numbering: none, outlined: false, bookmarked: true, title)
-  body
+  if abstract { count-words(part: "Abstract", body) } else { body }
 }
 
 #let notation(groups) = {
@@ -217,7 +216,7 @@
   #metadata((parent: parent, letter: letter))#target
   #align(center, body)
   #v(0.4em)
-  #align(center)[(#letter) #caption]
+  #align(center)[(#letter) #counted-caption(caption)]
 ]
 
 #let subfigure-ref(target) = context {
