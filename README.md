@@ -1,62 +1,95 @@
 # Cambridge PhD thesis in Typst
 
-This is a standalone, editable Typst sample Cambridge PhD thesis.
+[Preview the sample thesis (PDF)](output/pdf/thesis.pdf) · [Edit the title page](thesis-info.typ) · [Change the chapter order](thesis.typ)
 
-## Build
+An editable Cambridge-style dissertation with a title page, front matter, a three-level table of contents, lists of figures and tables, notation, references and appendices. The sample includes a landscape figure with three panels, a table and numbered equations.
 
-With [Typst 0.15 or later](https://github.com/typst/typst/releases), compile from the project root:
+## Build the sample
+
+Install [Typst](https://github.com/typst/typst/releases) 0.15 or later. Run either command from the repository root. Both write `thesis.pdf` next to `thesis.typ`.
 
 ```sh
 typst compile --font-path fonts thesis.typ
-```
-
-This creates `thesis.pdf` alongside `thesis.typ`. For live recompilation:
-
-```sh
 typst watch --font-path fonts thesis.typ
 ```
 
-Only Typst is needed for the document build. Charter text and matching math use the XCharter and XCharter Math fonts included in `fonts/`; pass `--font-path fonts` when compiling or watching. DejaVu Sans Mono remains the font for code examples. Font sources and licences are documented in [fonts/readme.md](fonts/readme.md). The demo figures use [CeTZ 0.4.2](https://typst.app/universe/package/cetz/0.4.2/).
+The [bundled fonts](fonts/readme.md) supply XCharter text and XCharter Math. The example figure uses [CeTZ 0.4.2](https://typst.app/universe/package/cetz/0.4.2/). Typst needs network access the first time it downloads a package.
 
-## Edit
+## Start your own thesis
 
-| File | Purpose |
-| --- | --- |
-| `thesis.typ` | Document order, build modes, bibliography, and appendices |
-| `thesis-info.typ` | Title, author, university, crest, degree, date, and optional supervisors |
-| `template.typ` | Page layout, typography, headings, numbering, captions, and index helpers |
-| `chapters/*.typ` | Chapters with descriptive names: `getting-started`, `figures-and-lists`, and `tables` |
-| `appendices/*.typ` | The `latex-installation` and `class-installation` appendices |
-| `front-matter/*.typ` | Abstract, acknowledgements, declaration, and dedication |
-| `front-matter/notation.typ` | Mathematical notation for sets, measures, and probability |
-| `figures/fractal.typ` | Reusable CeTZ Sierpiński triangle, with configurable width and recursion depth |
-| `bibliography/references.bib` | Full bibliography database for this edition |
-| `bibliography/apalike-numbered.csl` | Alphabetical bibliography with numbered citations, matching the source's configuration |
+1. Edit [thesis-info.typ](thesis-info.typ) to set your name, title, college, degree, date and optional supervisors. The title also supplies the PDF title. An optional `pdf-title` field overrides it if you use formatted content on the cover.
+2. Replace the sample text in [front-matter/](front-matter/), including the declaration. Check your department's current requirements for the declaration, word limits and layout.
+3. Replace the examples in [chapters/](chapters/) and edit the `chapters` tuple at the top of [thesis.typ](thesis.typ). Use filenames without the `.typ` extension, in reading order. The sample uses `background` for Chapter 1 (Introduction) and `estimation` for Chapter 2 (Methods).
+4. Add your sources to [bibliography/references.bib](bibliography/references.bib). Replace the [sample appendix](appendices/sample-mean.typ) or remove its include at the end of `thesis.typ`.
+5. Adjust margins, typography, running headers and chapter openings in [template.typ](template.typ). For a local style change, add a show-set rule after `#show: thesis.with(...)` in `thesis.typ`.
 
-Figures, tables, equations, and footnotes reset at each chapter. The `index-entry`, `subfigure`, `subfigure-ref`, and `prose-cite` helpers in `template.typ` are demonstrated in the chapters. Short contents/caption titles are handled in the `outline.entry` rule; extend its label mapping when adding more short titles.
+Use ordinary Typst headings and labels in chapter files. The contents and cross-references update when you reorder chapters.
 
-## Options
+```typst
+= Methods <chap:methods>
 
-```sh
-# A compact online edition with coloured links and no blank verso pages
-typst compile --font-path fonts --input layout=online --input two-sided=false thesis.typ thesis-online.pdf
+== Estimation <sec:estimation>
 
-# Title, declaration, and standalone abstract
-typst compile --font-path fonts --input mode=abstract thesis.typ abstract.pdf
+=== Sample mean
 
-# A single chapter with its own references, retaining the chapter number
-typst compile --font-path fonts --input mode=chapter --input chapter=figures-and-lists thesis.typ figures-and-lists.pdf
+$ overline(x) = 1/n sum_(i=1)^n x_i $ <eq:mean>
 
-# Pin the submission date, which otherwise uses the current month/year
-typst compile --font-path fonts --input date="September 2026" thesis.typ
-
-# Use a locally installed Times font, closer to the LaTeX times option
-typst compile --font-path fonts --input font="Times New Roman" thesis.typ thesis-times.pdf
+We use @eq:mean throughout @sec:estimation.
 ```
 
-The corresponding CLI inputs are `mode=full|abstract|chapter`, `chapter` (a name from the chapter list, or its one-based position for compatibility), `layout=print|online`, `two-sided=true|false`, `date`, and `font`. Defaults are `full`, the last chapter (`tables`), `print`, `true`, the current month/year, and `XCharter`. Math uses `XCharter Math`.
+Figure, table, listing, equation and footnote counters restart in each numbered chapter. Appendix labels use letters. See [the reference examples](tests/references.typ) for cross-chapter references, panels, custom numbering and multiple appendices.
 
-The default layout uses A4 paper, 12 pt serif text, approximately 1.2-line spacing, mirrored print margins (30.625 mm inside, 25.625 mm outside, 37.125 mm top/bottom), chapters on rectos, Roman front-matter page numbers, and Arabic page numbers starting at Chapter 1. Title/front-matter and chapter opening pages suppress visible page numbers; intentional blank pages have no headers. The subplot example occupies one actual landscape PDF page.
+## Build options
 
+```sh
+# One-sided layout with coloured links
+typst compile --font-path fonts --input layout=online thesis.typ online.pdf
 
-For syntax, see Typst's [guide for LaTeX users](https://typst.app/docs/guides/for-latex-users/) and [reference](https://typst.app/docs/reference/).
+# Choose print margins without blank versos
+typst compile --font-path fonts --input two-sided=false thesis.typ single-sided.pdf
+
+# Title page, declaration and standalone abstract
+typst compile --font-path fonts --input mode=abstract thesis.typ abstract.pdf
+
+# Chapter 2 with its original number and its own references
+typst compile --font-path fonts --input mode=chapter --input chapter=estimation thesis.typ methods.pdf
+
+# Author–date citations and a fixed submission date
+typst compile --font-path fonts --input citations=author-date --input date="September 2026" thesis.typ author-date.pdf
+```
+
+| Input | Choices and defaults |
+| --- | --- |
+| `mode` | `full` (default), `abstract` or `chapter` |
+| `chapter` | A filename stem or one-based position. Defaults to the last chapter. |
+| `layout` | `print` (default) or `online` |
+| `two-sided` | `true` for print and `false` for online by default. Override either for a full build. Previews are one-sided. |
+| `citations` | `numbered` (default) or `author-date` |
+| `date` | Text for the submission date. Defaults to the current month and year. |
+| `font` | Body font family. Defaults to `XCharter`. The math font stays `XCharter Math`. |
+
+A standalone chapter can only resolve labels present in that build. Use the full build to check references to other chapters and appendices.
+
+## Citations and optional helpers
+
+Use `@williams1991` for a citation. For prose, import `prose-cite` from `../template.typ` in the chapter and write `#prose-cite(<williams1991>)`. This renders as “Williams [2]” in the full numbered sample and “Williams (1991)” with author–date citations. [The citation examples](tests/citations.typ) show page locators, year suffixes and full entries for a publication list.
+
+[shorthands.typ](shorthands.typ) provides mathematical notation, colours, a compact fraction and [drafting](https://typst.app/universe/package/drafting/0.2.2/) helpers. Import only the names you use. The main sample builds without this module.
+
+```typst
+#import "../shorthands.typ": argmin, btheta, loss, dataset
+
+$ btheta^star = argmin_(btheta in RR^d) loss(btheta; dataset) $
+```
+
+## Check changes to the template
+
+With [uv](https://docs.astral.sh/uv/), Typst and Poppler (`pdfinfo`, `pdffonts`, `pdftotext`) available, run the sample checks from the repository root.
+
+```sh
+uv run --no-project scripts/check_typst.py
+```
+
+The checks compile into a temporary directory with system fonts disabled. They verify the sample chapters, all four layout and side combinations, abstract and chapter previews, both citation styles, the contents and figure lists, references, counters and the landscape page. Update sample-specific expectations if you replace the examples.
+
+The template uses the [MIT licence](LICENSE). The [font licences](fonts/readme.md) are included separately.
