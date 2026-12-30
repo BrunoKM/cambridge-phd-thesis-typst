@@ -1,4 +1,4 @@
-#import "template.typ": thesis, title-page, front-section, running-header, notation, appendix-mode, chapter-break
+#import "template.typ": chapter-break, chapter-numbering, front-section, notation, running-header, thesis, title-page
 #import "thesis-info.typ": info
 #import "front-matter/notation.typ": groups
 
@@ -10,7 +10,7 @@
 
 #let mode = sys.inputs.at("mode", default: "full")
 #let layout = sys.inputs.at("layout", default: "print")
-#let sides = sys.inputs.at("two-sided", default: "true")
+#let sides = sys.inputs.at("two-sided", default: if layout == "print" { "true" } else { "false" })
 #let chapter = sys.inputs.at("chapter", default: chapters.last())
 #let selected-chapter = chapters.enumerate().find(entry =>
   (entry.last(), str(entry.first() + 1)).contains(chapter))
@@ -54,7 +54,7 @@
 #if mode == "full" {
   set page(header: running-header(two-sided: two-sided))
   heading(level: 1, numbering: none, outlined: false)[Table of contents]
-  outline(title: none, depth: 3, indent: auto)
+  outline(title: none, depth: 3)
   heading(level: 1, numbering: none)[List of figures]
   outline(title: none, target: figure.where(kind: image))
   heading(level: 1, numbering: none)[List of tables]
@@ -83,10 +83,11 @@
   }
 
   if mode == "full" {
-    appendix-mode.update(true)
     counter(heading).update(0)
-    set heading(numbering: "A.1.1", supplement: [Section])
+    set heading(numbering: "A.1.1")
     show heading.where(level: 1): set heading(supplement: [Appendix])
+    set figure(numbering: chapter-numbering.with("A.1"))
+    set math.equation(numbering: chapter-numbering.with("(A.1)"))
     include "appendices/sample-mean.typ"
   }
 }

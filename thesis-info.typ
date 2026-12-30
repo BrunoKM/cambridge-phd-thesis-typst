@@ -1,12 +1,11 @@
 // Editable thesis metadata.
 #let info = (
-  title: [Writing your PhD thesis in \ Typst],
-  pdf-title: "A Typst PhD Thesis Template",
+  title: "Writing your PhD thesis in Typst",
   subtitle: [A thesis template],
-  author: "Bruno Kacper Mlodozeniec",
+  author: "Your Name",
   university: [University of Cambridge],
   crest: image("figures/university-crest.pdf", width: 30.75mm, alt: "University of Cambridge coat of arms"),
-  college: [Emmanuel College],
+  college: [Your College],
   supervisor: none,
   advisor: none,
   submission-text: [This dissertation is submitted for the degree of],

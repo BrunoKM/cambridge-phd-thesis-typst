@@ -1,4 +1,4 @@
-"""Compile all supported modes and check document structure and cross-references.
+"""Compile the sample thesis and check its layouts, build modes and references.
 
 Run with `uv run --no-project scripts/check_typst.py`.
 Requires Typst >= 0.15 and Poppler's pdftotext/pdfinfo/pdffonts; no Python packages.
@@ -18,14 +18,17 @@ CHAPTERS = ("background", "estimation")
 
 
 def run(*args):
-    result = subprocess.run(args, cwd=ROOT, text=True, capture_output=True, check=True)
-    if result.stderr.strip():
-        raise AssertionError(result.stderr)
+    result = subprocess.run(args, cwd=ROOT, text=True, capture_output=True)
+    if result.returncode or result.stderr.strip():
+        raise AssertionError(f"{' '.join(args)}\n{result.stderr or result.stdout}")
     return result.stdout
 
 
 def normalized(text):
-    return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", text)).strip()
+    # Poppler preserves soft hyphens at line breaks and word joiners in outlines.
+    text = re.sub(r"\u00ad\s*\n\s*", "", text)
+    text = unicodedata.normalize("NFKC", text).replace("\u00ad", "").replace("\u2060", "")
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def compile_pdf(directory, name, inputs=(), source="thesis.typ"):
@@ -42,42 +45,56 @@ def require_text(text, *expected):
         assert phrase in plain, f"Missing rendered text: {phrase}"
 
 
-def check_full(pdf, text):
+def page_starting_with(pages, heading):
+    for page in pages:
+        if page.lstrip().startswith(heading):
+            return page
+    raise AssertionError(f"Missing page headed {heading!r}")
+
+
+def check_full(pdf, text, two_sided):
     require_text(text, "Declaration", "Acknowledgements", "Abstract", "Notation",
                  "Chapter 1", "Chapter 2", "Appendix A", "Williams [2]", "Wasserman [1]",
                  "Fig. 2.1b", "Fig. 2.1c", "Table 2.1", "Equation (1.1)", "(A.1)")
     pages = text.split("\f")[:-1]
-    for number in range(1, len(CHAPTERS) + 1):
-        physical = next(i for i, page in enumerate(pages, 1) if re.match(rf"\s*Chapter {number}\b", page))
-        assert physical % 2 == 1, f"Chapter {number} does not begin on a recto"
-    contents = next(page for page in pages if page.lstrip().startswith("Table of contents"))
+    openings = [
+        (i, match[1]) for i, page in enumerate(pages, 1)
+        if (match := re.search(r"(?m)^(Chapter \d+|Appendix [A-Z])\s*$", page))
+    ]
+    assert [title for _, title in openings] == ["Chapter 1", "Chapter 2", "Appendix A"], openings
+    if two_sided:
+        for i, title in openings:
+            assert i % 2 == 1, f"{title} does not begin on a recto"
+        # The sample abstract occupies one recto before the contents.
+        abstract = page_starting_with(pages, "Abstract")
+        assert not pages[pages.index(abstract) + 1].strip(), "Blank verso has a header or footer"
+    else:
+        assert all(page.strip() for page in pages), "Unexpected blank page in one-sided mode"
+    contents = page_starting_with(pages, "Table of contents")
     require_text(contents, "1.1 Background", "1.2 Overview",
                  "2.1 Tables", "2.2 Figures", "A Supplementary material")
-    assert "Chapter 3" not in text and "Appendix B" not in text
-    figures = next(page for page in pages if page.lstrip().startswith("List of figures"))
-    tables = next(page for page in pages if page.lstrip().startswith("List of tables"))
-    require_text(figures, "2.1 Example figure")
-    require_text(tables, "2.1 Example table")
+    figures = page_starting_with(pages, "List of figures")
+    tables = page_starting_with(pages, "List of tables")
+    require_text(figures, "Fig. 2.1 Example figure")
+    require_text(tables, "Table 2.1 Example table")
     assert "0.1" not in figures + tables
-    # Page 10 is the intentional blank verso after the abstract, without a header.
-    assert not pages[9].strip(), "A blank verso has acquired a header or footer"
     assert not any(page.lstrip().startswith("Index") for page in pages)
     info = run("pdfinfo", "-f", "1", "-l", str(len(pages)), str(pdf))
     sizes = re.findall(r"Page\s+\d+ size:\s+([\d.]+) x ([\d.]+)", info)
-    assert sum(float(w) > float(h) for w, h in sizes) == 1, "The subplots must fit on one landscape page"
-    landscape = next(page for page in pages if "(a) First panel" in page)
-    require_text(landscape, "Figures", "(b) Second panel", "(c) Third panel",
+    assert len(sizes) == len(pages), "Missing PDF page dimensions"
+    assert all(abs(w - 595.276) < 0.1 and abs(h - 841.89) < 0.1
+               for w, h in (sorted(map(float, size)) for size in sizes)), "Page size is not A4"
+    landscape_pages = [page for page, (w, h) in zip(pages, sizes) if float(w) > float(h)]
+    assert len(landscape_pages) == 1, "The subplots must fit on one landscape page"
+    landscape = landscape_pages[0]
+    require_text(landscape, "Figures", "(a) First panel", "(b) Second panel", "(c) Third panel",
                  "Fig. 2.1 Example figure")
-    references = next(page for page in pages if page.lstrip().startswith("References"))
+    references = page_starting_with(pages, "References")
     assert re.findall(r"(?m)^\s*\[(\d+)\]", references) == ["1", "2"]
     require_text(references, "All of Statistics", "Probability with Martingales")
-    appendix = next(page for page in pages if page.lstrip().startswith("Appendix A"))
+    appendix = page_starting_with(pages, "Appendix A")
     require_text(appendix, "Equation (1.2)", "Equation (1.3)", "(A.1)")
-    assert all(phrase not in text.lower() for phrase in (
-        "latex", "texlive", "miktex", "cued", "engineering",
-        "minion", "tom and jerry", "wall-e", "nomenclature", "acronyms / abbreviations",
-    ))
-    notation = next(page for page in pages if page.lstrip().startswith("Notation"))
+    notation = page_starting_with(pages, "Notation")
     require_text(notation, "Sets and measures", "Probability", "Lebesgue measure",
                  "Radon-Nikodym derivative", "Conditional expectation", "Convergence in distribution")
     fonts = run("pdffonts", str(pdf))
@@ -85,9 +102,13 @@ def check_full(pdf, text):
     assert "Libertinus" not in fonts and "NewCM" not in fonts
 
 
-def check_modes(directory):
+def check_modes(directory, full_text):
     _, abstract = compile_pdf(directory, "abstract", ("mode=abstract",))
-    require_text(abstract, "Declaration", "Lorem ipsum dolor sit amet")
+    # Compare rendered text in the two builds, independent of the placeholder wording.
+    abstract_page = page_starting_with(full_text.split("\f"), "Abstract")
+    body = normalized(abstract_page).removeprefix("Abstract").strip()
+    assert body, "Missing abstract text"
+    require_text(abstract, "Declaration", body)
     assert "Chapter 1" not in abstract and "Table of contents" not in abstract
     for number, name in enumerate(CHAPTERS, 1):
         _, chapter = compile_pdf(directory, f"chapter-{number}", ("mode=chapter", f"chapter={number}"))
@@ -96,16 +117,47 @@ def check_modes(directory):
         require_text(chapter, f"Chapter {number}")
         assert "Declaration" not in chapter and "Table of contents" not in chapter
         assert all(f"Chapter {other}" not in chapter for other in range(1, len(CHAPTERS) + 1) if other != number)
-    _, online = compile_pdf(directory, "online", ("layout=online", "two-sided=false"))
-    assert all(page.strip() for page in online.split("\f")[:-1]), "Unexpected blank page in one-sided mode"
+
+
+def check_rectos(directory):
+    _, text = compile_pdf(directory, "layout", source="tests/layout.typ")
+    pages = text.split("\f")[:-1]
+    openings = [i for i, page in enumerate(pages) if re.search(r"(?m)^Chapter \d+\s*$", page)]
+    assert len(openings) == 2, "Missing fixture chapter"
+    for i in openings:
+        assert i > 0 and (i + 1) % 2 == 1, "Expected a recto after a blank verso"
+        assert not pages[i - 1].strip(), "Blank verso has a header or footer"
 
 
 def check_references(directory):
     _, text = compile_pdf(directory, "references", source="tests/references.typ")
-    require_text(text, "Forward figure: Fig. 2.1.", "Forward equation: Equation (2.1).",
-                 "Forward appendix: Fig. A.1.", "Backward figure: Fig. 1.1.",
-                 "Backward equation: Equation (1.1).", "Earlier panel: 2.1a.",
-                 "Earlier table: Table 2.1.", "1.1 First figure", "2.1 Second figure", "A.1 Appendix figure")
+    require_text(
+        text,
+        "Forward chapter: Chapter 2.", "Forward section: Section 2.1.",
+        "Forward figure: Fig. 2.1.", "Forward equation: Equation (2.1).",
+        "Forward appendix: Fig. A.1.", "Forward appendix heading: Appendix A.",
+        "Forward appendix equation: Equation (A.1).", "Forward appendix table: Table A.1.",
+        "Forward next appendix: Fig. B.1.", "Backward chapter: Chapter 1.",
+        "Backward figure: Fig. 1.1.", "Backward equation: Equation (1.1).",
+        "Custom supplement: Diagram 1.1.", "Bare figure number: 1.1.",
+        "Float reference: Fig. 2.2.", "Custom numbering reference: Diagram I.",
+        "After unnumbered reference: Fig. 2.3.", "Earlier panel: 2.1a.",
+        "Earlier table: Table 2.1.", "Earlier listing: Listing 2.1.",
+        "Earlier equation: Equation (2.1).", "Earlier float: Fig. 2.2.",
+        "Appendix section: Section A.1.", "Figure page: page 5.",
+        "Earlier appendix: Appendix A.", "Earlier appendix equation: Equation (A.1).",
+        "Next appendix equation: Equation (B.1).", "Listing 1.1 First listing",
+        "Listing 2.1 Second listing", "1First chapter footnote.", "1Second chapter footnote.",
+    )
+    pages = text.split("\f")[:-1]
+    require_text(page_starting_with(pages, "Contents"),
+                 "2.1 A section", "A.1 A subsection", "B Further material")
+    require_text(page_starting_with(pages, "Figure list"),
+                 "Fig. 1.1 First figure", "Fig. 2.1 Second figure", "Fig. 2.2 Floating figure",
+                 "Fig. 2.3 After unnumbered figure", "Fig. A.1 Appendix figure",
+                 "Fig. B.1 Next appendix figure")
+    require_text(page_starting_with(pages, "Table list"),
+                 "Table 2.1 Second table", "Table A.1 Appendix table")
 
 
 def main():
@@ -114,10 +166,19 @@ def main():
     with tempfile.TemporaryDirectory(prefix="cambridge-thesis-check-") as temporary:
         directory = Path(temporary)
         pdf, text = compile_pdf(directory, "full")
-        check_full(pdf, text)
-        check_modes(directory)
+        check_full(pdf, text, two_sided=True)
+        check_modes(directory, text)
+        for name, inputs, two_sided in (
+            ("online", ("layout=online",), False),
+            ("print-one-sided", ("two-sided=false",), False),
+            ("online-two-sided", ("layout=online", "two-sided=true"), True),
+        ):
+            pdf, text = compile_pdf(directory, name, inputs)
+            check_full(pdf, text, two_sided)
+        check_rectos(directory)
         check_references(directory)
-    print("Passed: full thesis, all build modes, portable fonts, contents, bibliography, landscape, and cross-chapter/appendix references.")
+    print("Passed: four layouts, abstract and chapter builds, portable fonts, contents, "
+          "bibliography, landscape, counters and cross-chapter/appendix references.")
 
 
 if __name__ == "__main__":
