@@ -49,10 +49,20 @@
   set page(header: running-header(two-sided: two-sided))
   heading(level: 1, numbering: none, outlined: false)[Table of contents]
   outline(title: none, depth: 3)
-  heading(level: 1, numbering: none)[List of figures]
-  outline(title: none, target: figure.where(kind: image))
-  heading(level: 1, numbering: none)[List of tables]
-  outline(title: none, target: figure.where(kind: table))
+  {
+    // Use concise descriptions in the lists and keep full captions in the chapters.
+    show outline.entry: it => {
+      let fig = it.element
+      if fig.alt == none { return it }
+      link(fig.location(), it.indented(it.prefix(), [
+        #fig.alt #box(width: 1fr, it.fill)~#it.page()
+      ]))
+    }
+    heading(level: 1, numbering: none)[List of figures]
+    outline(title: none, target: figure.where(kind: image))
+    heading(level: 1, numbering: none)[List of tables]
+    outline(title: none, target: figure.where(kind: table))
+  }
   draft-section(part: "Notation", notation(groups))
 }
 
@@ -73,7 +83,7 @@
 
   heading(level: 1, numbering: none)[References]
   {
-    set text(size: 11pt)
+    set block(breakable: false)
     set par(spacing: 1.25em, first-line-indent: 0pt)
     // Avoid a second stop when the title already ends with a question mark.
     show regex("\\?\\."): [?]

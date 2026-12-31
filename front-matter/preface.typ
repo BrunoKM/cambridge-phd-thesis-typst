@@ -6,3 +6,8 @@
 // and in the relevant chapters. Identify any material submitted for another award.
 // Specify how far you used generative AI and identify generated material in the text.
 // Give the approving body and reference for any independent ethical review.
+
+#v(1fr)
+#text(size: 9pt)[
+  Describe any joint work and use of generative AI here, with references to the relevant sections.
+]

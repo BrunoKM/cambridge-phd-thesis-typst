@@ -33,7 +33,7 @@ exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. (@eq:berno
     [400], [0.000625], [0.025],
     table.hline(stroke: 0.8pt),
   ),
-  caption: [Example table.],
+  caption: [Variance and standard error of the sample proportion for $p = 0.5$.],
 ) <tab:bernoulli>
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor
@@ -66,7 +66,8 @@ exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
       subfigure(box(height: 48mm, align(horizon, fractal(width: 43mm, depth: 5))), [Third panel], "c", <fig:fractal-fine>),
     ),
     kind: image,
-    caption: [Example figure.],
+    alt: "Three stages of the Sierpiński triangle",
+    caption: [Sierpiński triangles at recursion depths 1, 3 and 5, from left to right.],
   ) <fig:examples>
   #v(1fr)
 ]

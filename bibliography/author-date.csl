@@ -82,6 +82,9 @@
     <layout>
       <text macro="author" suffix=". "/>
       <text macro="title" suffix=". "/>
+      <names variable="translator" prefix="Translated by " suffix=". ">
+        <name initialize="false" and="text"/>
+      </names>
       <group delimiter=", " suffix=".">
         <text macro="venue"/>
         <text macro="year"/>

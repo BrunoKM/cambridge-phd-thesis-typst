@@ -4,7 +4,7 @@
     <title>Thesis publication list</title>
     <id>urn:cambridge-thesis:publication-list</id>
     <updated>2026-09-15T00:00:00+00:00</updated>
-    <summary>Full author names, bold titles, and explicit venues and manuscript status.</summary>
+    <summary>Bold titles, italic venues and years, then full author names.</summary>
   </info>
   <macro name="author">
     <names variable="author">
@@ -39,13 +39,27 @@
   <bibliography>
     <sort><key macro="author-sort"/><key variable="issued"/><key variable="title"/></sort>
     <layout>
-      <text macro="author" suffix=". "/>
-      <text variable="title" font-weight="bold" suffix=". "/>
-      <group delimiter=", " suffix=".">
-        <text variable="container-title" font-style="italic"/>
-        <date variable="issued"><date-part name="year"/></date>
+      <text variable="title" font-weight="bold"/>
+      <group display="block" delimiter=", " font-style="italic">
+        <choose>
+          <if variable="event-title">
+            <group delimiter=" ">
+              <text variable="event-title"/>
+              <date variable="issued"><date-part name="year"/></date>
+            </group>
+            <text variable="genre"/>
+          </if>
+          <else>
+            <choose>
+              <if variable="container-title"><text variable="container-title"/></if>
+              <else-if type="book"><text variable="publisher"/></else-if>
+              <else><text variable="note"/></else>
+            </choose>
+            <date variable="issued"><date-part name="year"/></date>
+          </else>
+        </choose>
       </group>
-      <text variable="note" prefix=" " suffix="."/>
+      <text macro="author" display="block"/>
     </layout>
   </bibliography>
 </style>

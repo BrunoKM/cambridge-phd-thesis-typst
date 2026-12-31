@@ -9,6 +9,9 @@ Grouped: @alpha @beta. With a page: @alpha[p.~7].
 
 = Selected publications
 
-#cite(<alpha>)#h(0pt) #cite(<alpha>, form: "full", style: "../bibliography/publications.csl")
+#block(breakable: false)[
+  #set par(leading: 0.45em, spacing: 0.45em)
+  #cite(<alpha>, form: "full", style: "../bibliography/publications.csl")
+]
 
 #bibliography("citations.bib", style: "../bibliography/author-date.csl")

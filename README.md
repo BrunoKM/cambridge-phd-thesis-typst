@@ -18,7 +18,7 @@ The [bundled fonts](fonts/readme.md) supply XCharter text and XCharter Math. The
 ## Start your own thesis
 
 1. Edit [thesis-info.typ](thesis-info.typ) to set your full legal name, title, college, degree and date. The title also supplies the PDF title. An optional `pdf-title` field overrides it if you use formatted content on the cover.
-2. Replace the sample text in [front-matter/](front-matter/) and add your own disclosures to the preface. Preserve the required declaration. Check your department's current requirements for the declaration, word limits and layout.
+2. Edit the [front matter](front-matter/). Replace the note at the foot of the [preface](front-matter/preface.typ) with your own disclosures. Preserve the required declaration. Check your department's current requirements for the declaration, word limits and layout.
 3. Replace the examples in [chapters/](chapters/) and edit the `chapters` tuple at the top of [thesis.typ](thesis.typ). Use filenames without the `.typ` extension, in reading order. The sample uses `background` for Chapter 1 (Introduction) and `estimation` for Chapter 2 (Methods).
 4. Add your sources to [bibliography/references.bib](bibliography/references.bib). Replace the [sample appendix](appendices/sample-mean.typ) or remove its include at the end of `thesis.typ`.
 5. Adjust margins, typography, running headers and chapter openings in [template.typ](template.typ). For a local style change, add a show-set rule after `#show: thesis.with(...)` in `thesis.typ`.
@@ -38,6 +38,8 @@ We use @eq:mean throughout @sec:estimation.
 ```
 
 Figure, table, listing, equation and footnote counters restart in each numbered chapter. Appendix labels use letters. See [the reference examples](tests/references.typ) for cross-chapter references, panels, custom numbering and multiple appendices.
+
+The lists of figures and tables use each item’s `alt` text if available, or its caption otherwise. Use a short description that also works for screen readers. The [examples](chapters/estimation.typ) show both cases.
 
 ## Draft word counts
 

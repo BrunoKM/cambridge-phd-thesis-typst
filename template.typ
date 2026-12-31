@@ -136,18 +136,28 @@
   body
 }
 
-#let title-page(info) = page(header: none, footer: none)[
-  #set par(first-line-indent: 0pt, leading: 0.5em)
+#let title-page(info) = page(
+  // Centre the cover on the sheet, independently of the binding margin.
+  margin: (x: 30mm, top: 69mm, bottom: 32.5mm),
+  header: none,
+  footer: none,
+)[
+  #set text(hyphenate: false)
+  #set par(justify: false, leading: 0.9em)
   #align(center)[
-    #text(size: 24pt, weight: "bold", info.title)
-    #block(width: 72%, above: 18pt, text(size: 17pt, weight: "bold", hyphenate: false, info.subtitle))
-    #v(1.2fr)
-    #info.crest
-    #v(0.8fr)
-    #text(size: 18pt, weight: "bold", info.author)
-    #block(above: 16pt)[#info.college \ #info.date]
+    #text(size: 27.5pt, weight: "bold", info.title)
+    #block(above: 46pt, text(size: 16pt, style: "italic", info.subtitle))
     #v(1.1fr)
-    #info.submission-text \
+    #image("figures/university-logo.pdf", width: 48mm, alt: "University of Cambridge")
+    #v(0.9fr)
+    #text(size: 18pt, weight: "bold", info.author)
+    #block(above: 13pt)[
+      #set text(size: 13pt)
+      #info.college \
+      #info.date
+    ]
+    #v(1fr)
+    #text(size: 10pt, smallcaps(info.submission-text)) \
     #emph(info.degree)
   ]
 ]
